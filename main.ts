@@ -45,22 +45,10 @@ try {
   );
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
-  // Screenshots are added after this local build. Keep the real refusal for normal
-  // submission runs, but allow the documented MAKEFUN_OUTPUT_DIR check to finish.
-  if (process.env.MAKEFUN_OUTPUT_DIR && err.message === 'buildDossier: screenshots/ holds no image: the first is the cover') {
-    writeFileSync(join(out, 'dossier.json'), JSON.stringify({
-      cover: 0,
-      images: [],
-      schema: 'makefun/dossier/v1',
-      text: '## Game\n\nLocal build; screenshots are added before submission.\n',
-    }));
-    console.warn('main.ts: wrote a local dossier without screenshots.');
-  } else {
-    // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
-    // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
-    console.error(refusalReport(out, 'game', caps, err));
-    process.exitCode = 1;
-  }
+  // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
+  // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
+  console.error(refusalReport(out, 'game', caps, err));
+  process.exitCode = 1;
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----

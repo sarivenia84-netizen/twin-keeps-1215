@@ -1,40 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Twin Keeps — Spot the Difference</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1626">
+  <title>Twin Keeps — The Night Watch</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div id="app">
-  <header id="hud">
-    <div id="title-block">
-      <span id="game-name">TWIN KEEPS</span>
-      <span id="tagline">the night watch — find what changed</span>
+  <header class="masthead">
+    <div class="brand">
+      <p class="eyebrow">A canal-side observation game</p>
+      <h1>TWIN KEEPS</h1>
+      <p class="tagline">the night watch — find what changed</p>
     </div>
-    <div id="stats">
-      <span id="level-label">Night 1</span>
-      <span id="counter">0 / 7 differences</span>
-      <span id="oil">🕯 oil: 3</span>
-      <button id="hint-btn" title="Spend oil to reveal one difference">Hint</button>
-    </div>
+
+    <section class="hud" aria-label="Watch status">
+      <div class="hud-item hud-level">
+        <span class="hud-label">Watch</span>
+        <strong id="level-label">Night 1 / 3</strong>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Discovered</span>
+        <strong id="found-counter">0 / 7 differences</strong>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Lantern</span>
+        <strong id="oil-display">Oil × 3</strong>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <strong id="score-display">0</strong>
+      </div>
+      <button id="hint-button" class="hint-button" type="button" title="Spend one oil to reveal a difference (H)">
+        <span aria-hidden="true">✦</span> Hint <kbd>H</kbd>
+      </button>
+    </section>
   </header>
-  <main id="stage">
-    <canvas id="left" width="760" height="560"></canvas>
-    <canvas id="right" width="760" height="560"></canvas>
+
+  <main class="scene-grid" aria-label="Spot the difference scenes">
+    <figure class="scene-frame kept-frame">
+      <figcaption><span>01 · The kept</span><span class="caption-note">Original</span></figcaption>
+      <canvas id="kept-canvas" width="760" height="560" tabindex="0" aria-label="Kept canal-night scene. Click a detail to mark a difference."></canvas>
+    </figure>
+    <figure class="scene-frame changed-frame">
+      <figcaption><span>02 · The changed</span><span class="caption-note">Seven changes</span></figcaption>
+      <canvas id="changed-canvas" width="760" height="560" tabindex="0" aria-label="Changed canal-night scene. Click a detail to mark a difference."></canvas>
+    </figure>
   </main>
-  <footer id="footer">
-    <span>Click a difference on either picture · arrow keys move the lantern cursor · Enter marks</span>
-    <span id="msg"></span>
+
+  <footer class="footer">
+    <div class="controls" aria-label="Controls">
+      <span><kbd>Click</kbd> mark a change</span>
+      <span><kbd>↑ ↓ ← →</kbd> move lantern</span>
+      <span><kbd>Enter</kbd> mark</span>
+      <span><kbd>H</kbd> spend oil for a hint</span>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">The canal is waiting. Begin the watch when you are ready.</p>
   </footer>
-</div>
-<div id="overlay">
-  <div id="overlay-card">
-    <h1 id="ov-title">TWIN KEEPS</h1>
-    <p id="ov-text">Two views of the same night. Something is different in each pair of keeps.<br>Find every change before the lamp runs dry.</p>
-    <button id="ov-btn">Begin the watch</button>
-  </div>
-</div>
-<script type="module" src="src/main.js"></script>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div class="title-card">
+      <div class="twin-mark" aria-hidden="true"><span></span><span></span></div>
+      <p id="overlay-kicker" class="overlay-kicker">The evening bell has sounded</p>
+      <h2 id="overlay-title">TWIN KEEPS</h2>
+      <p id="overlay-text" class="overlay-text">
+        Two canal scenes keep watch beneath the same moon. Seven details have changed between them. Find every change before moving to the next night.
+      </p>
+      <button id="overlay-action" class="primary-button" type="button">Begin the watch</button>
+      <p id="overlay-footnote" class="overlay-footnote">Mouse or keyboard · Three seeded nights · Headphones welcome</p>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

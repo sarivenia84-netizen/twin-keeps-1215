@@ -1,195 +1,408 @@
-// TWIN KEEPS — main loop: title overlay, click/keyboard marking, hints, counters.
-import { paint, DIFF_DEFS, DIFFS_PER_NIGHT, NIGHTS, variantOf, sound } from './scene.js';
+import { DIFF_DEFS, DIFFS_PER_NIGHT, NIGHTS, paint, variantOf } from "./scene.js";
 
-const left = document.getElementById('left');
-const right = document.getElementById('right');
-const lctx = left.getContext('2d');
-const rctx = right.getContext('2d');
-const counterEl = document.getElementById('counter');
-const oilEl = document.getElementById('oil');
-const levelEl = document.getElementById('level-label');
-const msgEl = document.getElementById('msg');
-const overlay = document.getElementById('overlay');
-const ovTitle = document.getElementById('ov-title');
-const ovText = document.getElementById('ov-text');
-const ovBtn = document.getElementById('ov-btn');
-const hintBtn = document.getElementById('hint-btn');
+const canvases = [
+  document.querySelector("#kept-canvas"),
+  document.querySelector("#changed-canvas"),
+];
+const contexts = canvases.map((canvas) => canvas.getContext("2d"));
+const levelLabel = document.querySelector("#level-label");
+const foundCounter = document.querySelector("#found-counter");
+const oilDisplay = document.querySelector("#oil-display");
+const scoreDisplay = document.querySelector("#score-display");
+const hintButton = document.querySelector("#hint-button");
+const status = document.querySelector("#status");
+const overlay = document.querySelector("#overlay");
+const overlayKicker = document.querySelector("#overlay-kicker");
+const overlayTitle = document.querySelector("#overlay-title");
+const overlayText = document.querySelector("#overlay-text");
+const overlayAction = document.querySelector("#overlay-action");
+const overlayFootnote = document.querySelector("#overlay-footnote");
 
-const found = new Set();          // diff ids found this night
-let nightIdx = 0;
-let oil = 3;
-let wrongFlash = 0;
-let hintFlashId = null;
-let hintUntil = 0;
-let lantern = { x: 380, y: 280 }; // keyboard cursor (scene coords)
+const demoParameter = new URLSearchParams(window.location.search).get("demo");
+const demoCount = demoParameter !== null && /^[0-7]$/.test(demoParameter)
+  ? Number(demoParameter)
+  : null;
+
+let nightIndex = 0;
+let found = new Set();
+let oil = NIGHTS[0].oil;
+let score = 0;
+let lastBonus = 0;
 let started = false;
-let totalScore = 0;
+let resolving = false;
+let variants = [];
+let hint = null;
+let miss = null;
+let audioContext = null;
+const cursor = { x: 380, y: 280, side: 0 };
 
-function baseOf(n) {
-  const b = {};
-  for (const d of DIFF_DEFS) b[d.prop] = NIGHTS[n][d.prop];
-  return b;
-}
-// Each right-hand property is the opposite of its kept state, so all seven
-// registered differences are visible on every night.
-function flippedOf(n) {
-  const base = baseOf(n);
-  const f = {};
-  for (const d of DIFF_DEFS) f[d.prop] = base[d.prop] === d.a ? d.b : d.a;
-  return f;
-}
-function mulberryLite(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function draw() {
-  const n = NIGHTS[nightIdx];
-  const base = baseOf(nightIdx);
-  const flip = flippedOf(nightIdx);
-  // base variant uses the night's kept state and the right canvas flips each diff.
-  paint(lctx, base, n.seed);
-  paint(rctx, flip, n.seed);
-  // markers
-  const t = performance.now();
-  for (const d of DIFF_DEFS) {
-    if (found.has(d.id)) ringBoth(d.x, d.y, d.r, '#7ec8c9', t);
-    else if (hintFlashId === d.id && t < hintUntil) ringBoth(d.x, d.y, d.r, '#ffd97a', t);
-  }
-  // lantern cursor on both
-  lanternRing(lctx, lantern.x, lantern.y);
-  lanternRing(rctx, lantern.x, lantern.y);
-  if (wrongFlash > 0) {
-    wrongFlash--;
-    lctx.strokeStyle = 'rgba(220,80,80,0.8)'; lctx.lineWidth = 2;
-    lctx.beginPath(); lctx.arc(W2(lantern.x), lantern.y, 14, 0, Math.PI * 2); lctx.stroke();
-  }
-  requestAnimationFrame(draw);
-}
-function W2(x) { return x; }
-function ringBoth(x, y, r, color, t) {
-  const pulse = 3 + Math.sin(t / 200) * 2;
-  for (const ctx of [lctx, rctx]) {
-    ctx.strokeStyle = color; ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.arc(x, y, r + pulse, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-  }
-}
-function lanternRing(ctx, x, y) {
-  ctx.strokeStyle = 'rgba(232,161,61,0.9)'; ctx.lineWidth = 2;
-  ctx.setLineDash([5, 4]);
-  ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-}
-
-function hitDiff(x, y) {
-  for (const d of DIFF_DEFS) {
-    const dx = x - d.x, dy = y - d.y;
-    if (dx * dx + dy * dy <= (d.r + 12) * (d.r + 12)) return d;
-  }
-  return null;
-}
-
-function canvasToScene(e, canvas) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: (e.clientX - rect.left) * (canvas.width / rect.width),
-    y: (e.clientY - rect.top) * (canvas.height / rect.height),
-  };
-}
-
-function tryMark(x, y) {
-  lantern = { x, y };
-  const d = hitDiff(x, y);
-  if (!d) { wrongFlash = 6; sound('wrong'); msg('Nothing changed there.'); return; }
-  if (found.has(d.id)) { msg('Already marked.'); return; }
-  found.add(d.id);
-  totalScore += 100;
-  sound('found');
-  msg(d.label.charAt(0).toUpperCase() + d.label.slice(1) + ' — found!');
-  updateHud();
-  if (found.size === DIFFS_PER_NIGHT) nightClear();
-}
-
-function nightClear() {
-  totalScore += oil * 50;
-  sound('win');
-  if (nightIdx < NIGHTS.length - 1) {
-    showOverlay(`Night ${nightIdx + 1} cleared!`, `You spotted every change before the lamp ran low. Oil bonus +${oil * 50}.<br>Next: ${NIGHTS[nightIdx + 1].name} — new keeps, new changes.`, 'Begin the next watch', () => {
-      nightIdx++; oil = NIGHTS[nightIdx].oil; found.clear(); hintFlashId = null;
-      updateHud(); hideOverlay();
-    });
-  } else {
-    showOverlay('The watch is over', `You kept every night true. Final score: ${totalScore}.<br>Thanks for watching over the keeps.`, 'Watch again', () => {
-      nightIdx = 0; oil = NIGHTS[0].oil; found.clear(); totalScore = 0;
-      updateHud(); hideOverlay();
-    });
-  }
-}
-
-function useHint() {
-  if (oil <= 0 || started === false) return;
-  const unfound = DIFF_DEFS.filter(d => !found.has(d.id));
-  if (!unfound.length) return;
-  const d = unfound[Math.floor(Math.random() * unfound.length)];
-  oil--; hintFlashId = d.id; hintUntil = performance.now() + 2200;
-  sound('hint'); msg('The oil lamp flares… look at what glimmers.');
-  updateHud();
+function setStatus(message) {
+  status.textContent = message;
 }
 
 function updateHud() {
-  counterEl.textContent = `${found.size} / ${DIFFS_PER_NIGHT} differences`;
-  oilEl.textContent = 'Oil × ' + oil;
-  levelEl.textContent = NIGHTS[nightIdx].name;
-  hintBtn.disabled = oil <= 0;
+  const night = NIGHTS[nightIndex];
+  levelLabel.textContent = `Night ${nightIndex + 1} / ${NIGHTS.length} · ${night.name}`;
+  foundCounter.textContent = `${found.size} / ${DIFFS_PER_NIGHT} differences`;
+  oilDisplay.textContent = `Oil × ${oil}`;
+  scoreDisplay.textContent = score.toLocaleString("en-US");
+  hintButton.disabled = !started || resolving || oil <= 0 || found.size === DIFFS_PER_NIGHT || !overlay.hidden;
 }
 
-function msg(text) { msgEl.textContent = text; }
-function showOverlay(title, text, btn, cb) {
-  ovTitle.textContent = title; ovText.innerHTML = text; ovBtn.textContent = btn;
-  overlay.classList.remove('hidden');
-  ovBtn.onclick = () => { cb(); };
+function resetNight(index) {
+  nightIndex = index;
+  found = new Set();
+  oil = NIGHTS[index].oil;
+  hint = null;
+  miss = null;
+  resolving = false;
+  cursor.x = 380;
+  cursor.y = 280;
+  cursor.side = 0;
+  variants = [variantOf(NIGHTS[index], false), variantOf(NIGHTS[index], true)];
+  updateHud();
 }
-function hideOverlay() { overlay.classList.add('hidden'); }
 
-left.addEventListener('click', e => { if (!overlay.classList.contains('hidden')) return; const p = canvasToScene(e, left); tryMark(p.x, p.y); });
-right.addEventListener('click', e => { if (!overlay.classList.contains('hidden')) return; const p = canvasToScene(e, right); tryMark(p.x, p.y); });
-hintBtn.addEventListener('click', useHint);
-window.addEventListener('keydown', e => {
-  if (!overlay.classList.contains('hidden')) return;
-  const step = 24;
-  if (e.key === 'ArrowLeft') lantern.x = Math.max(16, lantern.x - step);
-  else if (e.key === 'ArrowRight') lantern.x = Math.min(744, lantern.x + step);
-  else if (e.key === 'ArrowUp') lantern.y = Math.max(16, lantern.y - step);
-  else if (e.key === 'ArrowDown') lantern.y = Math.min(544, lantern.y + step);
-  else if (e.key === 'Enter') tryMark(lantern.x, lantern.y);
-  else if (e.key === 'h' || e.key === 'H') useHint();
-  else return;
-  e.preventDefault();
+function showOverlay(state) {
+  overlay.hidden = false;
+  overlay.dataset.state = state;
+
+  if (state === "title") {
+    overlayKicker.textContent = "The evening bell has sounded";
+    overlayTitle.textContent = "TWIN KEEPS";
+    overlayText.textContent = "Two canal scenes keep watch beneath the same moon. Seven details have changed between them. Find every change before moving to the next night.";
+    overlayAction.textContent = "Begin the watch";
+    overlayAction.dataset.action = "start";
+    overlayFootnote.textContent = "Mouse or keyboard · Three seeded nights · Headphones welcome";
+  } else if (state === "night-clear") {
+    overlayKicker.textContent = `Night ${nightIndex + 1} complete`;
+    overlayTitle.textContent = "THE KEEP IS QUIET";
+    overlayText.textContent = `All seven changes found.\nLantern bonus: ${oil} oil × 50 = ${lastBonus} points.\nTotal score: ${score.toLocaleString("en-US")}`;
+    overlayAction.textContent = `Begin night ${nightIndex + 2}`;
+    overlayAction.dataset.action = "next";
+    overlayFootnote.textContent = `${NIGHTS[nightIndex + 1].name} awaits · Your oil will be replenished`;
+  } else {
+    overlayKicker.textContent = "The watch is complete";
+    overlayTitle.textContent = "DAWN OVER TWIN KEEPS";
+    overlayText.textContent = `Three nights watched, and every change accounted for.\nTotal score: ${score.toLocaleString("en-US")}`;
+    overlayAction.textContent = "Watch again";
+    overlayAction.dataset.action = "restart";
+    overlayFootnote.textContent = "The same seeded nights, a fresh chance to beat your score";
+  }
+
+  updateHud();
+  window.setTimeout(() => overlayAction.focus({ preventScroll: true }), 0);
+}
+
+function hideOverlay() {
+  overlay.hidden = true;
+  updateHud();
+}
+
+function getAudioContext() {
+  if (!audioContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioContext = new AudioContextClass();
+  }
+  if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+  return audioContext;
+}
+
+function playTone({ type, from, to = from, delay = 0, duration, volume }) {
+  const audio = getAudioContext();
+  if (!audio) return;
+  const start = audio.currentTime + delay;
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(from, start);
+  oscillator.frequency.exponentialRampToValueAtTime(to, start + duration * 0.72);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function playChime() {
+  playTone({ type: "triangle", from: 660, to: 990, duration: 0.34, volume: 0.13 });
+}
+
+function playBuzz() {
+  playTone({ type: "sawtooth", from: 145, to: 82, duration: 0.26, volume: 0.075 });
+}
+
+function playArpeggio() {
+  [523, 659, 784, 1046].forEach((frequency, index) => {
+    playTone({
+      type: "triangle",
+      from: frequency,
+      delay: index * 0.115,
+      duration: 0.46,
+      volume: 0.095,
+    });
+  });
+}
+
+function useHint() {
+  if (!started || resolving || !overlay.hidden) return;
+  if (oil <= 0) {
+    setStatus("The lantern is dry. No hints remain on this night.");
+    return;
+  }
+
+  const unfound = DIFF_DEFS.filter((difference) => !found.has(difference.id));
+  if (unfound.length === 0) return;
+  const target = unfound[0];
+  oil -= 1;
+  hint = { id: target.id, until: performance.now() + 2000 };
+  setStatus("Spend the light wisely — a lantern ring marks one unfound change.");
+  updateHud();
+}
+
+function completeNight() {
+  resolving = true;
+  lastBonus = oil * 50;
+  score += lastBonus;
+  updateHud();
+  playArpeggio();
+  setStatus(`Night clear — ${lastBonus} lantern-bonus points added to your score.`);
+
+  window.setTimeout(() => {
+    showOverlay(nightIndex === NIGHTS.length - 1 ? "end" : "night-clear");
+  }, 700);
+}
+
+function markAt(x, y, side) {
+  if (!started || resolving || !overlay.hidden) return;
+
+  cursor.x = x;
+  cursor.y = y;
+  cursor.side = side;
+  let nearest = null;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+
+  for (const difference of DIFF_DEFS) {
+    const distance = Math.hypot(x - difference.x, y - difference.y);
+    if (distance <= difference.r + 12 && distance < nearestDistance) {
+      nearest = difference;
+      nearestDistance = distance;
+    }
+  }
+
+  if (nearest && found.has(nearest.id)) {
+    setStatus(`Already logged: ${nearest.label}. Look for another change.`);
+    return;
+  }
+
+  if (nearest) {
+    found.add(nearest.id);
+    score += 100;
+    hint = null;
+    miss = null;
+    setStatus(`Found: ${nearest.label}. ${DIFFS_PER_NIGHT - found.size} still hiding.`);
+    playChime();
+    updateHud();
+    if (found.size === DIFFS_PER_NIGHT) completeNight();
+    return;
+  }
+
+  miss = { x, y, side, startedAt: performance.now(), until: performance.now() + 650 };
+  setStatus("Nothing changed there. Compare the small details and try again.");
+  playBuzz();
+}
+
+function drawFoundRings(ctx, now) {
+  DIFF_DEFS.forEach((difference, index) => {
+    if (!found.has(difference.id)) return;
+    const pulse = Math.sin(now / 230 + index * 0.8) * 2.2;
+    const radius = Math.max(21, difference.r * 0.84) + pulse;
+
+    ctx.save();
+    ctx.strokeStyle = "#7ec8c9";
+    ctx.shadowColor = "rgba(126, 200, 201, 0.8)";
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(difference.x, difference.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 0.42;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(difference.x, difference.y, radius + 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function drawHintRing(ctx, now) {
+  if (!hint || now >= hint.until) return;
+  const difference = DIFF_DEFS.find((item) => item.id === hint.id);
+  if (!difference) return;
+  const pulse = 4 + Math.sin(now / 90) * 4;
+
+  ctx.save();
+  ctx.globalAlpha = 0.62 + Math.sin(now / 100) * 0.25;
+  ctx.strokeStyle = "#e8a13d";
+  ctx.shadowColor = "rgba(232, 161, 61, 0.75)";
+  ctx.shadowBlur = 16;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 6]);
+  ctx.lineDashOffset = -now / 55;
+  ctx.beginPath();
+  ctx.arc(difference.x, difference.y, difference.r + pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMiss(ctx, now, side) {
+  if (!miss || miss.side !== side || now >= miss.until) return;
+  const progress = (now - miss.startedAt) / (miss.until - miss.startedAt);
+  ctx.save();
+  ctx.globalAlpha = 1 - progress;
+  ctx.strokeStyle = "#ef7167";
+  ctx.shadowColor = "rgba(239, 113, 103, 0.65)";
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(miss.x, miss.y, 17 + progress * 25, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(miss.x - 7, miss.y - 7);
+  ctx.lineTo(miss.x + 7, miss.y + 7);
+  ctx.moveTo(miss.x + 7, miss.y - 7);
+  ctx.lineTo(miss.x - 7, miss.y + 7);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCursor(ctx, now) {
+  const { x, y } = cursor;
+  ctx.save();
+  ctx.strokeStyle = "#e8a13d";
+  ctx.fillStyle = "rgba(232, 161, 61, 0.15)";
+  ctx.shadowColor = "rgba(232, 161, 61, 0.65)";
+  ctx.shadowBlur = 9;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
+  ctx.lineDashOffset = -now / 90;
+  ctx.beginPath();
+  ctx.arc(x, y, 21, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x, y - 21, 7, Math.PI, 0);
+  ctx.moveTo(x - 9, y - 15);
+  ctx.lineTo(x - 9, y + 13);
+  ctx.moveTo(x + 9, y - 15);
+  ctx.lineTo(x + 9, y + 13);
+  ctx.stroke();
+  ellipseForCursor(ctx, x, y + 2);
+  ctx.restore();
+}
+
+function ellipseForCursor(ctx, x, y) {
+  ctx.fillStyle = "#e8a13d";
+  ctx.beginPath();
+  ctx.moveTo(x, y - 6);
+  ctx.quadraticCurveTo(x + 6, y + 1, x, y + 6);
+  ctx.quadraticCurveTo(x - 6, y + 1, x, y - 6);
+  ctx.fill();
+}
+
+function render(now) {
+  for (let side = 0; side < 2; side += 1) {
+    const ctx = contexts[side];
+    paint(ctx, variants[side], NIGHTS[nightIndex].seed);
+    drawFoundRings(ctx, now);
+    drawHintRing(ctx, now);
+    drawMiss(ctx, now, side);
+    if (started && !resolving && overlay.hidden && cursor.side === side) drawCursor(ctx, now);
+  }
+
+  if (hint && now >= hint.until) hint = null;
+  if (miss && now >= miss.until) miss = null;
+  window.requestAnimationFrame(render);
+}
+
+overlayAction.addEventListener("click", () => {
+  getAudioContext();
+  const action = overlayAction.dataset.action;
+
+  if (action === "next") {
+    resetNight(nightIndex + 1);
+    started = true;
+    hideOverlay();
+    setStatus(`Night ${nightIndex + 1}: ${NIGHTS[nightIndex].name}. Seven new changes are waiting.`);
+  } else {
+    if (action === "restart") {
+      score = 0;
+      resetNight(0);
+    }
+    started = true;
+    hideOverlay();
+    setStatus("Night 1: find all seven changes. Click either scene, or use arrows and Enter.");
+  }
+  canvases[0].focus({ preventScroll: true });
 });
 
-ovBtn.onclick = () => {
-  started = true;
-  hideOverlay();
-  updateHud();
-};
+hintButton.addEventListener("click", useHint);
 
-const demoN = parseInt(new URLSearchParams(location.search).get('demo') || '0', 10);
-if (demoN > 0) {
-  started = true;
-  overlay.classList.add('hidden');
-  const pool = DIFF_DEFS.slice();
-  const n = Math.min(demoN, pool.length);
-  for (let i = 0; i < n; i++) {
-    const d = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-    found.add(d.id);
+canvases.forEach((canvas, side) => {
+  canvas.addEventListener("click", (event) => {
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) * (canvas.width / bounds.width);
+    const y = (event.clientY - bounds.top) * (canvas.height / bounds.height);
+    canvas.focus({ preventScroll: true });
+    markAt(x, y, side);
+  });
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() === "h" && started && !resolving && overlay.hidden) {
+    event.preventDefault();
+    useHint();
+    return;
   }
+
+  if (!started || resolving || !overlay.hidden) return;
+  const moves = {
+    ArrowLeft: [-24, 0],
+    ArrowRight: [24, 0],
+    ArrowUp: [0, -24],
+    ArrowDown: [0, 24],
+  };
+
+  if (moves[event.key]) {
+    event.preventDefault();
+    const [deltaX, deltaY] = moves[event.key];
+    cursor.x = Math.max(24, Math.min(736, cursor.x + deltaX));
+    cursor.y = Math.max(24, Math.min(536, cursor.y + deltaY));
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    markAt(cursor.x, cursor.y, cursor.side);
+  }
+});
+
+resetNight(0);
+if (demoCount !== null) {
+  started = true;
+  for (const difference of DIFF_DEFS.slice(0, demoCount)) found.add(difference.id);
+  score = demoCount * 100;
+  hideOverlay();
+  setStatus(demoCount === DIFFS_PER_NIGHT
+    ? "All seven differences found — the night watch is complete."
+    : `Demo watch: ${demoCount} of ${DIFFS_PER_NIGHT} differences marked.`);
+  updateHud();
+} else {
+  showOverlay("title");
 }
-updateHud();
-requestAnimationFrame(draw);
+window.requestAnimationFrame(render);

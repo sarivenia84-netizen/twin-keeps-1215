@@ -1,14 +1,11 @@
-# Twin Keeps — spot the difference
-
 ![entry](https://make.fun/sarivenia84-netizen/twin-keeps-1215/reward.svg)
 ![competition](https://make.fun/sarivenia84-netizen/twin-keeps-1215/reward.svg)
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 
-Twin Keeps is an original spot-the-difference game: two procedurally drawn canal-night
-scenes rendered side by side on canvas. Seven properties differ each night (a lit window
-changes colour, the moon shifts, a boat flag, the dock cat, a street lamp, a door colour,
-a new star). Click a difference on either picture (or move the dashed lantern cursor with
-the arrow keys and press Enter). Found differences get glowing teal markers; a counter
-shows how many remain; three limited oil hints flash one unfound difference each. Three
-seeded nights with distinct palettes. Original art, WebAudio sounds, no external assets.
-MIT licensed.
+# Twin Keeps
+
+Twin Keeps is an original spot-the-difference browser game set above a quiet canal at night. Compare two procedural scenes to find seven changes across three seeded nights, using either mouse or keyboard controls; spend limited lantern oil for hints, earn score and oil bonuses, and enjoy original Canvas art with on-demand WebAudio chimes and cues. Everything is drawn or synthesized in the browser, with no external assets.
+
+## License
+
+Released under the MIT License.
