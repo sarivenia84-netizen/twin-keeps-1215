@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#76cbd0"/>
+      <stop offset=".62" stop-color="#d7e7c7"/>
+      <stop offset="1" stop-color="#fae0a5"/>
+    </linearGradient>
+    <linearGradient id="balloon" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f7c863"/>
+      <stop offset=".55" stop-color="#e98b54"/>
+      <stop offset="1" stop-color="#c85b4f"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#a5ded5"/>
+      <stop offset="1" stop-color="#4b9fa5"/>
+    </linearGradient>
+    <filter id="softShadow" x="-40%" y="-30%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#235f63" flood-opacity=".22"/>
+    </filter>
+    <g id="cloud" fill="#fff9e9" opacity=".82">
+      <ellipse cx="0" cy="0" rx="55" ry="17"/><circle cx="-24" cy="-12" r="23"/><circle cx="11" cy="-20" r="30"/><circle cx="38" cy="-8" r="19"/>
+    </g>
+    <g id="treeTop">
+      <circle r="22" fill="#477d62"/><circle cx="-12" cy="8" r="18" fill="#5e9270"/><circle cx="12" cy="9" r="17" fill="#346b58"/>
+    </g>
+  </defs>
+
+  <rect width="720" height="720" fill="url(#sky2)"/>
+  <circle cx="95" cy="70" r="48" fill="#ffe69b" opacity=".22"/>
+  <circle cx="95" cy="70" r="25" fill="#ffe28a"/>
+  <g data-diff="sun-rays">
+    <g class="only-left" stroke="#ffe59a" stroke-width="5" stroke-linecap="round">
+      <path d="M95 32v-13M95 121v-13M57 70H44M146 70h-13M68 43l-9-9M131 106l-9-9M68 97l-9 9M131 34l-9 9"/>
+    </g>
+    <g class="only-right" stroke="#ffe59a" stroke-width="5" stroke-linecap="round">
+      <path d="M95 32v-13M95 121v-13M57 70H44M146 70h-13M68 43l-9-9M68 97l-9 9"/>
+    </g>
+  </g>
+
+  <use href="#cloud" transform="translate(278 102) scale(.8)"/>
+  <use href="#cloud" transform="translate(636 268) scale(.7)"/>
+  <use href="#cloud" transform="translate(92 297) scale(.58)"/>
+  <g data-diff="cloud-birds" fill="none" stroke="#315f66" stroke-width="4" stroke-linecap="round">
+    <g class="only-left">
+      <path d="M66 132q10-13 20 0 10-13 20 0M119 105q9-12 18 0 9-12 18 0M153 151q8-11 16 0 8-11 16 0"/>
+    </g>
+    <g class="only-right">
+      <path d="M66 132q10-13 20 0 10-13 20 0M153 151q8-11 16 0 8-11 16 0"/>
+    </g>
+  </g>
+
+  <g data-diff="distant-balloon" filter="url(#softShadow)">
+    <g class="only-left">
+      <path d="M580 94c-38 0-55 29-48 58 5 24 26 42 38 51h20c12-9 33-27 38-51 7-29-10-58-48-58Z" fill="#9d6580"/>
+      <path d="M580 94c-17 12-22 74-5 109h10c17-35 12-97-5-109Z" fill="#f2bd68"/>
+      <path d="m568 202-5 15m29-15 5 15" stroke="#5e5b50" stroke-width="2"/>
+      <path d="M559 216h42l-5 17h-32Z" fill="#765242"/>
+    </g>
+    <g class="only-right">
+      <path d="M580 105c-30 0-44 23-38 47 4 19 21 34 30 41h16c9-7 26-22 30-41 6-24-8-47-38-47Z" fill="#537f89"/>
+      <path d="M580 105v88" stroke="#f2d384" stroke-width="12"/>
+      <path d="m572 192-4 13m20-13 4 13" stroke="#5e5b50" stroke-width="2"/>
+      <path d="M565 204h30l-4 14h-22Z" fill="#765242"/>
+    </g>
+  </g>
+
+  <path d="M0 401 113 284l80 75 105-122 107 126 87-82 104 106 124-88v248H0Z" fill="#86aa81"/>
+  <path d="m53 350 60-66 39 37-30-9-18 21-15-14-21 26Zm186 1 59-114 55 65-31-16-20 27-16-22-23 39Zm305 19 52-83 45 46-25-12-15 20-14-14-20 28Z" fill="#e5e5bd" opacity=".8"/>
+  <path d="M0 444q108-91 219-40t208-11q140-91 293 20v307H0Z" fill="#5e916b"/>
+  <path d="M0 502q139-97 262-33t227-7q119-65 231-4v262H0Z" fill="#3f7a60"/>
+  <path d="M0 564q138-52 246-13t202 7q140-56 272-10v172H0Z" fill="#326752"/>
+
+  <path d="M446 397q-94 83-38 135t-39 101q-43 34-31 87h176q-21-70 15-113t23-105q-13-55 27-105Z" fill="url(#river)"/>
+  <path d="M465 418q-66 75-24 112t-34 107q-29 34-26 83" fill="none" stroke="#d8eee0" stroke-width="7" opacity=".55"/>
+  <path d="M449 441q-21 27-24 42m70 68q9 27-6 45m-80 70q-7 15-8 29" fill="none" stroke="#f2f1d4" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+
+  <g opacity=".95">
+    <use href="#treeTop" transform="translate(51 467) scale(1.1)"/><use href="#treeTop" transform="translate(95 450) scale(.8)"/>
+    <use href="#treeTop" transform="translate(151 485) scale(1.25)"/><use href="#treeTop" transform="translate(202 456) scale(.82)"/>
+    <use href="#treeTop" transform="translate(611 457) scale(1.2)"/><use href="#treeTop" transform="translate(666 481) scale(1.35)"/>
+    <use href="#treeTop" transform="translate(577 500) scale(.8)"/><use href="#treeTop" transform="translate(84 578) scale(1.45)"/>
+    <use href="#treeTop" transform="translate(159 608) scale(1.15)"/><use href="#treeTop" transform="translate(631 591) scale(1.5)"/>
+  </g>
+  <g fill="#f5d179" opacity=".85">
+    <circle cx="37" cy="598" r="4"/><circle cx="61" cy="621" r="3"/><circle cx="190" cy="560" r="4"/>
+    <circle cx="590" cy="628" r="4"/><circle cx="664" cy="549" r="3"/><circle cx="225" cy="630" r="3"/>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <path d="M360 80c-91 0-137 65-123 143 11 66 66 119 101 148h44c35-29 90-82 101-148 14-78-32-143-123-143Z" fill="url(#balloon)"/>
+    <path d="M360 80c-54 25-77 195-12 291h24c65-96 42-266-12-291Z" fill="#f6dc8a" opacity=".55"/>
+    <g data-diff="balloon-stripe">
+      <g class="only-left">
+        <path d="M360 80c-35 41-47 209-9 291h18c38-82 26-250-9-291Z" fill="#2d8f8b"/>
+        <path d="M360 92c-23 56-29 187-3 263" fill="none" stroke="#74c5ae" stroke-width="8" opacity=".65"/>
+      </g>
+      <g class="only-right">
+        <path d="M360 80c-35 41-47 209-9 291h18c38-82 26-250-9-291Z" fill="#a34f72"/>
+        <path d="M360 92c-23 56-29 187-3 263" fill="none" stroke="#e5949a" stroke-width="8" opacity=".65"/>
+      </g>
+    </g>
+    <path d="M360 80c-91 0-137 65-123 143 11 66 66 119 101 148h44c35-29 90-82 101-148 14-78-32-143-123-143Z" fill="none" stroke="#8f594d" stroke-width="5"/>
+    <path d="M259 173q101 32 202 0M250 238q110 34 220 0" fill="none" stroke="#9d5e50" stroke-width="4" opacity=".65"/>
+    <path d="m338 370-13 52m57-52 13 52" stroke="#62574a" stroke-width="4"/>
+    <path d="M318 416h84l-10 55h-64Z" fill="#9a6946"/>
+    <path d="M323 425h74m-70 14h67m-63 14h60" stroke="#d3a66a" stroke-width="5"/>
+    <path d="M342 416v55m36-55v55" stroke="#6e4b3c" stroke-width="3"/>
+  </g>
+
+  <g data-diff="river-boat" filter="url(#softShadow)">
+    <path d="M241 557h101l-20 29h-61Z" fill="#734c3f"/>
+    <path d="M248 557h87" stroke="#f0d397" stroke-width="5"/>
+    <path d="M288 505v53" stroke="#5f5145" stroke-width="4"/>
+    <g class="only-left">
+      <path d="M290 507h43l-12 15 12 14h-43Z" fill="#e46f55"/>
+      <path d="m291 539-30-25v25Z" fill="#f6e3ad"/>
+    </g>
+    <g class="only-right">
+      <path d="M290 507h43v29h-43Z" fill="#f0c45f"/>
+      <circle cx="311" cy="521" r="7" fill="#4d8a83"/>
+      <path d="m287 539 30-25v25Z" fill="#f6e3ad"/>
+    </g>
+  </g>
+  <path d="M230 594q56 13 119 0" fill="none" stroke="#d7ede0" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+
+  <path d="M0 683q122-37 228 4t221-3q140-48 271-1v37H0Z" fill="#285344"/>
+  <g transform="translate(26 680)">
+    <rect width="184" height="24" rx="12" fill="#f8ebc7" opacity=".9"/>
+    <text x="92" y="16" text-anchor="middle" fill="#285b58" font-family="Arial, sans-serif" font-size="10" letter-spacing="3">CIRRUS VALLEY</text>
+  </g>
+</svg>
