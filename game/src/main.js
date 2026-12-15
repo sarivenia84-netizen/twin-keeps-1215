@@ -1,4 +1,4 @@
-import { DIFF_DEFS, DIFFS_PER_NIGHT, NIGHTS, paint, variantOf } from "./scene.js";
+import { DIFFS_PER_NIGHT, NIGHTS, paint, variantOf } from "./scene.js";
 
 const canvases = [
   document.querySelector("#kept-canvas"),
@@ -6,6 +6,7 @@ const canvases = [
 ];
 const contexts = canvases.map((canvas) => canvas.getContext("2d"));
 const levelLabel = document.querySelector("#level-label");
+const nightCaption = document.querySelector("#night-caption");
 const foundCounter = document.querySelector("#found-counter");
 const oilDisplay = document.querySelector("#oil-display");
 const scoreDisplay = document.querySelector("#score-display");
@@ -18,14 +19,19 @@ const overlayText = document.querySelector("#overlay-text");
 const overlayAction = document.querySelector("#overlay-action");
 const overlayFootnote = document.querySelector("#overlay-footnote");
 
-const demoParameter = new URLSearchParams(window.location.search).get("demo");
+const parameters = new URLSearchParams(window.location.search);
+const demoParameter = parameters.get("demo");
 const demoCount = demoParameter !== null && /^[0-7]$/.test(demoParameter)
   ? Number(demoParameter)
   : null;
+const requestedNight = Number(parameters.get("night"));
+const initialNightIndex = Number.isInteger(requestedNight) && requestedNight >= 1 && requestedNight <= NIGHTS.length
+  ? requestedNight - 1
+  : 0;
 
-let nightIndex = 0;
+let nightIndex = initialNightIndex;
 let found = new Set();
-let oil = NIGHTS[0].oil;
+let oil = NIGHTS[initialNightIndex].oil;
 let score = 0;
 let lastBonus = 0;
 let started = false;
