@@ -164,7 +164,7 @@ function paintMoon(ctx, colour) {
 }
 
 function paintHills(ctx) {
-  ctx.fillStyle = "#241d3e";
+  ctx.fillStyle = "#251e3f";
   ctx.beginPath();
   ctx.moveTo(0, 346);
   ctx.lineTo(0, 308);
@@ -229,6 +229,8 @@ function paintDock(ctx) {
   ctx.fillStyle = "#4c4066";
   ctx.fillRect(0, 356, 760, 26);
   ctx.fillStyle = "rgba(244, 234, 216, 0.13)";
+  ctx.fillStyle = "rgba(244, 234, 216, 0.05)";
+  ctx.fillRect(0, 358, 760, 2);
   ctx.fillRect(0, 356, 760, 2);
   ctx.fillStyle = "rgba(20, 16, 35, 0.38)";
   ctx.fillRect(0, 379, 760, 3);
