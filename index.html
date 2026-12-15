@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#122a2b" />
+    <meta
+      name="description"
+      content="Chromatic Atlas — a handcrafted spot-the-difference expedition through three little worlds."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='16' width='64' height='64' fill='%231b3b3b'/%3E%3Ccircle cx='25' cy='30' r='13' fill='none' stroke='%23f4bd59' stroke-width='5'/%3E%3Cpath d='m35 40 12 12' stroke='%23f4bd59' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>Chromatic Atlas — Spot the Difference</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Chromatic Atlas home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><circle cx="16" cy="17" r="9"></circle><path d="m23 24 9 9"></path><path d="M7 5h6M10 2v6"></path></svg>
+          </span>
+          <span><strong>Chromatic Atlas</strong><small>Field notes for curious eyes</small></span>
+        </a>
+        <div class="sound-controls">
+          <button id="sound-toggle" class="icon-button" type="button" aria-pressed="true" aria-label="Mute sound">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"></path></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="m16 9 5 6m0-6-5 6"></path></svg>
+          </button>
+          <label class="volume-label" for="volume">Volume</label>
+          <input id="volume" type="range" min="0" max="100" value="45" aria-label="Sound volume" />
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="game-card" aria-label="Spot the difference game">
+          <div id="hud" class="hud" hidden>
+            <div class="level-heading">
+              <span id="level-kicker" class="kicker">Field 01 / 03</span>
+              <h2 id="level-title">Snowbound Cabin</h2>
+            </div>
+            <div class="hud-stats">
+              <div class="stat"><span>Changes</span><strong id="found-count">0 / 5</strong></div>
+              <div id="time-stat" class="stat time-stat"><span>Time</span><strong id="time-count">75.0</strong></div>
+              <div class="stat score-stat"><span>Atlas score</span><strong id="score-count">0</strong></div>
+            </div>
+            <div class="hud-actions">
+              <button id="hint-button" class="button button-small button-gold" type="button">Hint · 3 left</button>
+              <button id="pause-button" class="button button-small button-quiet" type="button">Pause</button>
+            </div>
+          </div>
+
+          <div id="board" class="board is-loading">
+            <div class="picture-panel">
+              <div class="panel-caption"><span>A</span> Original</div>
+              <canvas id="left-canvas" width="720" height="720" tabindex="0" role="application" aria-label="Original picture. Use arrow keys to move the inspection reticle and Enter to inspect."></canvas>
+            </div>
+            <div class="picture-panel">
+              <div class="panel-caption"><span>B</span> Changed</div>
+              <canvas id="right-canvas" width="720" height="720" tabindex="0" role="application" aria-label="Changed picture. Use arrow keys to move the inspection reticle and Enter to inspect."></canvas>
+            </div>
+            <div id="overlay" class="overlay">
+              <div class="loading-card"><span class="loading-orbit"></span><p>Opening the atlas…</p></div>
+            </div>
+          </div>
+
+          <div class="game-footer">
+            <p><span class="mouse-icon" aria-hidden="true"></span> Select a change in either picture</p>
+            <p class="keyboard-help"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Move <kbd>Enter</kbd> Inspect</p>
+            <p id="miss-count" class="miss-count">No misclicks</p>
+          </div>
+        </section>
+        <p id="live-region" class="sr-only" aria-live="polite"></p>
+      </main>
+
+      <footer class="page-footer">
+        <span>Three hand-illustrated expeditions</span>
+        <span class="footer-compass" aria-hidden="true">✦</span>
+        <span>Look slowly. Notice everything.</span>
+      </footer>
+    </div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

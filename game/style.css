@@ -1,0 +1,47 @@
+:root {
+  --ink: #1a1626;
+  --paper: #f4ead8;
+  --accent: #e8a13d;
+  --accent-2: #7ec8c9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: Georgia, 'Times New Roman', serif;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+}
+#app { width: 1560px; max-width: 98vw; }
+#hud {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 10px 18px 6px;
+}
+#game-name { font-size: 26px; letter-spacing: 4px; color: var(--accent); font-weight: bold; }
+#tagline { font-size: 13px; font-style: italic; opacity: .75; margin-left: 12px; }
+#stats { font-size: 16px; display: flex; gap: 22px; align-items: baseline; }
+#counter { color: var(--accent-2); }
+#hint-btn {
+  background: var(--accent); color: var(--ink); border: none; padding: 4px 14px;
+  font-family: inherit; font-size: 14px; cursor: pointer; border-radius: 3px;
+}
+#hint-btn:disabled { opacity: .4; cursor: default; }
+#stage { display: flex; justify-content: center; gap: 10px; }
+canvas { background: #101018; border: 2px solid #3a3452; border-radius: 4px; cursor: crosshair; }
+#footer { display: flex; justify-content: space-between; padding: 8px 18px; font-size: 13px; opacity: .7; }
+#msg { color: var(--accent); min-width: 260px; text-align: right; }
+#overlay {
+  position: fixed; inset: 0; background: rgba(10, 8, 18, .88);
+  display: flex; align-items: center; justify-content: center;
+}
+#overlay.hidden { display: none; }
+#overlay-card {
+  background: var(--paper); color: var(--ink); padding: 46px 60px; text-align: center;
+  border-radius: 6px; max-width: 560px; box-shadow: 0 12px 60px #000;
+}
+#ov-title { font-size: 40px; letter-spacing: 6px; margin-bottom: 16px; color: #4a3160; }
+#ov-text { font-size: 16px; line-height: 1.6; margin-bottom: 26px; }
+#ov-btn {
+  background: #4a3160; color: var(--paper); border: none; padding: 12px 34px;
+  font-size: 18px; font-family: inherit; cursor: pointer; border-radius: 3px;
+}

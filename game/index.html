@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Twin Keeps — Spot the Difference</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="title-block">
+      <span id="game-name">TWIN KEEPS</span>
+      <span id="tagline">the night watch — find what changed</span>
+    </div>
+    <div id="stats">
+      <span id="level-label">Night 1</span>
+      <span id="counter">0 / 7 differences</span>
+      <span id="oil">🕯 oil: 3</span>
+      <button id="hint-btn" title="Spend oil to reveal one difference">Hint</button>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="left" width="760" height="560"></canvas>
+    <canvas id="right" width="760" height="560"></canvas>
+  </main>
+  <footer id="footer">
+    <span>Click a difference on either picture · arrow keys move the lantern cursor · Enter marks</span>
+    <span id="msg"></span>
+  </footer>
+</div>
+<div id="overlay">
+  <div id="overlay-card">
+    <h1 id="ov-title">TWIN KEEPS</h1>
+    <p id="ov-text">Two views of the same night. Something is different in each pair of keeps.<br>Find every change before the lamp runs dry.</p>
+    <button id="ov-btn">Begin the watch</button>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
